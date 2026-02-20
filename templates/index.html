@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-Queens Problem Solver | AI Lab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♛</text></svg>">
+</head>
+<body>
+    <!-- Floating Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-badge">
+                    <span class="logo-icon">♛</span>
+                </div>
+                <h1 class="title">N-Queens Problem Solver</h1>
+                <p class="subtitle">An elegant solution to the classic chess puzzle using backtracking algorithm</p>
+                <div class="header-tags">
+                    <span class="tag">Artificial Intelligence</span>
+                    <span class="tag">Backtracking</span>
+                    <span class="tag">Constraint Satisfaction</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Algorithm Info Banner -->
+            <div class="algo-banner">
+                <div class="algo-item">
+                    <span class="algo-icon">🧠</span>
+                    <div class="algo-text">
+                        <strong>Algorithm</strong>
+                        <span>Backtracking</span>
+                    </div>
+                </div>
+                <div class="algo-item">
+                    <span class="algo-icon">⚡</span>
+                    <div class="algo-text">
+                        <strong>Complexity</strong>
+                        <span>O(N!)</span>
+                    </div>
+                </div>
+                <div class="algo-item">
+                    <span class="algo-icon">🎯</span>
+                    <div class="algo-text">
+                        <strong>Type</strong>
+                        <span>CSP Solver</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="input-card">
+                    <div class="card-header">
+                        <h2 class="section-title">Configuration</h2>
+                        <span class="card-badge">Setup</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="boardSize" class="label">
+                            <span class="label-icon">📐</span>
+                            Board Size (N × N)
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="boardSize" class="input-field" 
+                                   min="1" value="8" aria-label="Board size" placeholder="Enter board size">
+                            <span class="input-hint">Min: 1</span>
+                        </div>
+                        <p class="help-text">Larger boards = more solutions but longer computation time</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="numSolutions" class="label">
+                            <span class="label-icon">📊</span>
+                            Solutions to Display
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="numSolutions" class="input-field" 
+                                   min="1" max="100" value="5" aria-label="Number of solutions" placeholder="How many to show">
+                            <span class="input-hint">1 - 100</span>
+                        </div>
+                        <p class="help-text">Number of solutions to visualize on screen</p>
+                    </div>
+
+                    <!-- Quick Presets -->
+                    <div class="presets">
+                        <span class="preset-label">Quick Presets:</span>
+                        <button class="preset-btn" data-size="4">4×4</button>
+                        <button class="preset-btn" data-size="8">8×8</button>
+                        <button class="preset-btn" data-size="10">10×10</button>
+                        <button class="preset-btn" data-size="12">12×12</button>
+                    </div>
+
+                    <button id="solveBtn" class="btn btn-primary">
+                        <span class="btn-icon">⚡</span>
+                        Solve N-Queens
+                        <span class="btn-shine"></span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="loading hidden">
+                <div class="spinner-container">
+                    <div class="spinner"></div>
+                    <div class="spinner-inner"></div>
+                </div>
+                <p>Computing solutions...</p>
+                <span class="loading-hint">This may take a moment for larger boards</span>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorContainer" class="error-message hidden" role="alert"></div>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <div class="results-header">
+                    <div class="results-title-row">
+                        <h2 class="section-title">Results</h2>
+                        <span class="success-badge">✓ Solved</span>
+                    </div>
+                    <div class="results-stats">
+                        <div class="stat">
+                            <span class="stat-icon">📐</span>
+                            <span class="stat-label">Board Size</span>
+                            <span id="statBoardSize" class="stat-value">—</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-icon">🎯</span>
+                            <span class="stat-label">Total Solutions</span>
+                            <span id="statTotalSolutions" class="stat-value">—</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-icon">⚡</span>
+                            <span class="stat-label">Time Taken</span>
+                            <span id="statTime" class="stat-value">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solutions Grid -->
+                <div id="solutionsContainer" class="solutions-grid"></div>
+
+                <!-- Time Summary at End -->
+                <div id="timeSummary" class="time-summary">
+                    <div class="time-summary-content">
+                        <span class="time-icon">⏱️</span>
+                        <span class="time-text">Total computation time: <strong id="finalTime">—</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <div class="info-cards-grid">
+                    <div class="info-card">
+                        <div class="info-icon">ℹ️</div>
+                        <h3>About N-Queens</h3>
+                        <p>The N-Queens problem is placing N chess queens on an N×N chessboard so that no two queens threaten each other. A queen can attack horizontally, vertically, and diagonally.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">⚙️</div>
+                        <h3>How It Works</h3>
+                        <p>This solver uses a backtracking algorithm that places queens row by row, checking constraints at each step. If a placement is invalid, it backtracks and tries the next position.</p>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">📈</div>
+                        <h3>Solution Count</h3>
+                        <p>The number of solutions grows rapidly: 4×4 has 2 solutions, 8×8 has 92 solutions, and 12×12 has 14,200 solutions!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-logo">♛</span>
+                    <span>N-Queens Solver</span>
+                </div>
+                <p class="footer-credit">Developed with ❤️ by <strong>Shumaila Maryam</strong></p>
+                <p class="footer-year">&copy; 2026</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
